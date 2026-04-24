@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault | Secure Generator</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background: var(--bg-gradient); 
+            color: var(--text-main);
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; margin: 0; 
+            position: relative; z-index: 1; overflow: hidden; 
+        }
+
+        body::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 60h25l15-15h40l15 15h25 M35 120v-25l25-25h60 M60 70v-25l-15-15H0 M95 0v35l-15 15v25' stroke='%234F46E5' fill='none' stroke-width='1.5' stroke-opacity='0.2'/%3E%3Ccircle cx='25' cy='60' r='2.5' fill='%234F46E5' fill-opacity='0.35'/%3E%3Ccircle cx='80' cy='45' r='2.5' fill='%234F46E5' fill-opacity='0.35'/%3E%3Ccircle cx='35' cy='95' r='2.5' fill='%234F46E5' fill-opacity='0.35'/%3E%3Ccircle cx='60' cy='45' r='2.5' fill='%234F46E5' fill-opacity='0.35'/%3E%3C/svg%3E");
+            z-index: -1; animation: panCircuit 60s linear infinite;
+        }
+
+        @keyframes panCircuit {
+            from { background-position: 0 0; }
+            to { background-position: 120px 120px; }
+        }
+
+        .container { 
+            background: var(--card-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1); padding: 40px; 
+            border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); 
+            max-width: 480px; width: 100%; 
+        }
+
+        h2 { margin-top: 0; font-size: 1.8rem; font-weight: 700; text-align: center; margin-bottom: 30px; letter-spacing: 1px; }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        input[type="number"], select { 
+            width: 100%; padding: 12px; background: rgba(0, 0, 0, 0.2); 
+            border: 1px solid rgba(255, 255, 255, 0.1); color: white; border-radius: 8px; 
+            box-sizing: border-box; font-size: 1rem; transition: all 0.3s ease;
+        }
+        
+        input[type="number"]:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2); }
+        select option { background: #1e1b4b; color: white; }
+
+        .checkbox-grid { 
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; 
+            background: rgba(0,0,0,0.15); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .checkbox-label { 
+            display: flex; align-items: center; gap: 8px; font-size: 0.9rem; 
+            color: var(--text-main); cursor: pointer; margin-bottom: 0;
+        }
+        input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px; cursor: pointer; }
+
+        button.generate-btn { 
+            background-color: var(--primary); color: white; border: none; padding: 14px 20px; width: 100%; 
+            border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 600; 
+            transition: background-color 0.2s, transform 0.1s; margin-top: 10px;
+        }
+        button.generate-btn:hover { background-color: var(--primary-hover); }
+        button.generate-btn:active { transform: scale(0.98); }
+
+        .results { 
+            margin-top: 30px; padding: 20px; background: rgba(0, 0, 0, 0.4); 
+            border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05); 
+        }
+        
+        .password-container { display: flex; gap: 10px; margin-bottom: 15px; }
+        .password-display { 
+            flex-grow: 1; font-family: 'Courier New', Courier, monospace; font-size: 1.2rem; word-break: break-all; 
+            background: rgba(255, 255, 255, 0.05); padding: 12px; border-radius: 6px; 
+            border: 1px dashed rgba(255, 255, 255, 0.2); display: flex; align-items: center;
+        }
+
+        .copy-btn { background: rgba(255, 255, 255, 0.1); border: none; color: white; padding: 0 15px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        .copy-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+        .metric { font-size: 0.85rem; color: var(--text-muted); margin: 8px 0; display: flex; justify-content: space-between;}
+        
+        .strength-bar-container { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; margin-top: 15px; overflow: hidden; }
+        .strength-bar { height: 100%; width: 0%; transition: width 0.5s ease-in-out, background-color 0.5s ease; }
+
+        .error-message { background: rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 12px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.3); margin-top: 20px; font-size: 0.9rem; text-align: center; }
+        
+        /* New section divider for Threat Intel */
+        .threat-intel { border-top: 1px solid rgba(255,255,255,0.1); margin-top: 15px; padding-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Password Generator</h2>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label for="gen_type">Security Model</label>
+            <select name="gen_type" id="gen_type" onchange="toggleInputs()">
+                <option value="password">Random Characters (Password)</option>
+                <option value="passphrase">Word Sequence (Passphrase)</option>
+            </select>
+        </div>
+
+        <div class="form-group" id="length-group">
+            <label for="length">Complexity (Length)</label>
+            <input type="number" name="length" id="length" value="16" min="4" max="128">
+        </div>
+
+        <div class="form-group" id="words-group" style="display: none;">
+            <label for="words">Dictionary Words</label>
+            <input type="number" name="words" id="words" value="4" min="3" max="12">
+        </div>
+
+        <div class="form-group" id="options-group">
+            <label>Character Sets</label>
+            <div class="checkbox-grid">
+                <label class="checkbox-label"><input type="checkbox" name="upper" checked> Uppercase (A-Z)</label>
+                <label class="checkbox-label"><input type="checkbox" name="lower" checked> Lowercase (a-z)</label>
+                <label class="checkbox-label"><input type="checkbox" name="digits" checked> Numbers (0-9)</label>
+                <label class="checkbox-label"><input type="checkbox" name="symbols" checked> Symbols (!@#$)</label>
+            </div>
+        </div>
+
+        <button type="submit" class="generate-btn">Generate Key</button>
+    </form>
+
+    {% if error %}
+    <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+    <div class="results">
+        <div class="password-container">
+            <div class="password-display" id="generatedPassword">{{ result }}</div>
+            <button class="copy-btn" type="button" onclick="copyPassword()" title="Copy to clipboard">Copy</button>
+        </div>
+        
+        <div class="metric">
+            <span>Shannon Entropy:</span> 
+            <span style="color: white; font-weight: bold;">{{ entropy }} bits</span>
+        </div>
+        
+        <div class="metric">
+            <span>Estimated Brute-Force Time:</span> 
+            <span style="color: #fbbf24; font-weight: bold;">{{ crack_time }}</span>
+        </div>
+        
+        <div class="metric" style="margin-top: 15px;">
+            <span>Evaluation:</span> 
+            <span id="strengthText" style="font-weight: bold;">{{ strength }}</span>
+        </div>
+        
+        <div class="strength-bar-container">
+            <div class="strength-bar" id="strengthBar"></div>
+        </div>
+
+        {% if pwned_count is not none %}
+        <div class="metric threat-intel">
+            <span>Threat Intel (HIBP):</span> 
+            {% if pwned_count == "API Error" or pwned_count == "Network Error" %}
+                <span style="color: #94a3b8; font-weight: bold;">⚠️ {{ pwned_count }}</span>
+            {% elif pwned_count > 0 %}
+                <span style="color: #ef4444; font-weight: bold;">❌ Breached {{ pwned_count }} times</span>
+            {% else %}
+                <span style="color: #22c55e; font-weight: bold;">✅ 0 Known Breaches</span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function toggleInputs() {
+        var type = document.getElementById('gen_type').value;
+        if (type === 'password') {
+            document.getElementById('length-group').style.display = 'block';
+            document.getElementById('options-group').style.display = 'block';
+            document.getElementById('words-group').style.display = 'none';
+        } else {
+            document.getElementById('length-group').style.display = 'none';
+            document.getElementById('options-group').style.display = 'none';
+            document.getElementById('words-group').style.display = 'block';
+        }
+    }
+
+    function copyPassword() {
+        var pwdText = document.getElementById("generatedPassword").innerText;
+        navigator.clipboard.writeText(pwdText).then(() => {
+            var btn = document.querySelector('.copy-btn');
+            btn.innerText = 'Copied!';
+            setTimeout(() => btn.innerText = 'Copy', 2000);
+        });
+    }
+
+    function updateStrengthMeter() {
+        var strengthTextElement = document.getElementById('strengthText');
+        if (!strengthTextElement) return;
+
+        var text = strengthTextElement.innerText;
+        var bar = document.getElementById('strengthBar');
+        
+        if (text.includes("Weak")) {
+            bar.style.width = "25%";
+            bar.style.backgroundColor = "#ef4444"; 
+            strengthTextElement.style.color = "#ef4444";
+        } else if (text.includes("Moderate")) {
+            bar.style.width = "50%";
+            bar.style.backgroundColor = "#eab308"; 
+            strengthTextElement.style.color = "#eab308";
+        } else if (text.includes("Very Strong")) {
+            bar.style.width = "100%";
+            bar.style.backgroundColor = "#3b82f6"; 
+            strengthTextElement.style.color = "#3b82f6";
+        } else if (text.includes("Strong")) {
+            bar.style.width = "75%";
+            bar.style.backgroundColor = "#22c55e"; 
+            strengthTextElement.style.color = "#22c55e";
+        }
+    }
+
+    window.onload = function() {
+        toggleInputs();
+        updateStrengthMeter();
+    };
+</script>
+
+</body>
+</html>
